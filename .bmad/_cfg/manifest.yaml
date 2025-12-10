@@ -1,0 +1,11 @@
+installation:
+  version: 6.0.0-alpha.15
+  installDate: '2025-12-09T23:07:33.332Z'
+  lastUpdated: '2025-12-09T23:07:33.332Z'
+modules:
+  - core
+  - bmb
+  - bmm
+customModules: []
+ides:
+  - claude-code

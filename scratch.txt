@@ -1,0 +1,357 @@
+> mike is admin by default, this app is more bespoke than anything.  think of him as family and I'm the one guy in the family who knows how to code.  no customer interaction, maybe in the future
+ but not in this phase.
+
+⏺ 📊 Perfect, Dave. That's the context I needed.
+
+  This is a family app - you're building it for Mike and the crew. No need for generic admin panels or customer portals. Just the tools they actually need.
+
+  ---
+  Cast of Characters (Final):
+
+  | Persona     | Role              | The Story                                                               |
+  |-------------|-------------------|-------------------------------------------------------------------------|
+  | Mike        | Dispatcher + Lead | The Big Dog - assigns work, takes complex jobs, needs to see everything |
+  | Carlos (x2) | Core Tech         | Veterans - just need the info, they'll handle it                        |
+  | Tyler       | New Tech          | Still learning - needs more detail in the instructions                  |
+
+  ---
+  Let me draft the user journeys as narratives. Since this is a demo scenario ("A Monday"), I'll tell it as a story:
+
+  ---
+  Draft User Journeys Content:
+
+  ## User Journeys
+
+  ### Journey 1: Mike's Monday Morning - Setting Up the Week
+
+  Mike pulls into the Starbucks parking lot at 6:45 AM, coffee in hand, truck running. He's got 15 minutes before the crew meets at the shop. He opens the app on his phone.
+
+  He sees the jobs he roughed in over the weekend - Mrs. Patterson's lawn cleanup, the Henderson fence repair (fixed price), and that new commercial account that needs weekly maintenance. He
+  taps into each one, adds the details he knows the guys will need: "Gate code is 4521, dog is friendly but loud. Mower's acting up so use the backup."
+
+  He assigns the Henderson job to Carlos - it's straightforward and Carlos knows that neighborhood. The commercial account goes to the other Carlos - he's good with the business clients. Tyler
+  gets Mrs. Patterson's place with extra notes: "She's particular about the edging. Take your time, do it right. Call me if she starts hovering."
+
+  By 7:00 AM, all three techs have their assignments. Mike finishes his coffee and heads to his own job - a tricky irrigation repair he wants to handle himself.
+
+  **Journey reveals requirements for:**
+  - Quick work order creation from mobile
+  - Assignment to specific techs
+  - Detailed instructions field
+  - Job type designation (hourly/fixed)
+  - Due dates
+
+  ---
+
+  ### Journey 2: Carlos Gets His Assignment - The Veteran Flow
+
+  Carlos is already at the shop at 7:05 when his phone buzzes. He opens the app and sees one job assigned: Henderson fence repair, fixed price.
+
+  He taps it open and scans the details - address, what needs doing, any gotchas. Mike added: "Posts are in the truck. They want the old fence hauled away - dump run after."
+
+  Carlos nods. He knows what to bring. He grabs the posts, throws the trailer on, and heads out. No call to Mike needed.
+
+  At 11:30, he's done. He opens the app, checks off the tasks on the checklist (remove old fence, set new posts, attach panels, cleanup, haul away). He marks the job complete and adds a note:
+  "Customer asked about staining - might be a follow-up."
+
+  Done. On to lunch.
+
+  **Journey reveals requirements for:**
+  - Tech sees only their assigned jobs
+  - Full details visible without calling dispatcher
+  - Checklist items to mark off
+  - Mark complete (for fixed price jobs)
+  - Completion notes field
+
+  ---
+
+  ### Journey 3: Tyler's First Solo Job - The New Guy Needs Details
+
+  Tyler's nervous. It's his second week flying solo and Mrs. Patterson is... particular. He checks the app three times on the drive over, re-reading Mike's notes: "She's particular about the
+  edging. Take your time, do it right."
+
+  He gets there, starts the work, and Mrs. Patterson comes out to watch. Tyler keeps his head down, focuses on the edging like Mike said. Halfway through, he's not sure if he should trim the
+  hedges too - the work order just says "lawn cleanup."
+
+  He almost calls Mike, but then checks the checklist: "Mow front and back, edge all beds, blow walkways." No hedges. He finishes the checklist items one by one, marking each as he goes.
+
+  When he's done, he logs his hours (3.5) and adds a note: "Mrs. P asked about hedge trimming for next time." He marks the job complete and heads to the next one - feeling like he actually knows
+   what he's doing.
+
+  **Journey reveals requirements for:**
+  - Detailed instructions visible on job
+  - Checklist provides clarity on scope
+  - Hours logging (for hourly jobs)
+  - Notes capture follow-up opportunities
+
+  ---
+
+  ### Journey 4: Mike's End of Day - Status at a Glance
+
+  It's 5:30 PM. Mike's just finished his irrigation job and he's sitting in his truck, exhausted. He opens the app.
+
+  Dashboard shows: 3 jobs complete, 0 in progress, 0 stuck. Green across the board.
+
+  He taps into each one to scan the notes:
+  - Carlos: "Customer asked about staining" - Mike makes a mental note to call Henderson tomorrow
+  - Tyler: "Mrs. P asked about hedge trimming" - good, Tyler's learning to capture these
+  - Other Carlos: Commercial account done, 4 hours logged
+
+  Mike knows what got done without making a single call. He knows what's billable (Henderson fence is complete - invoice tomorrow). He knows the hours for the commercial account.
+
+  He heads home. Good Monday.
+
+  **Journey reveals requirements for:**
+  - Dashboard showing all job statuses
+  - Filter/view by status
+  - See completion notes from all techs
+  - Know which jobs are ready to invoice
+  - Hours visible for hourly jobs
+
+  ---
+
+  ### Journey Requirements Summary
+
+  | Capability | Revealed By |
+  |------------|-------------|
+  | Work order creation (mobile-friendly) | Mike's Morning |
+  | Assignment to specific tech | Mike's Morning |
+  | Job type: hourly vs fixed | Mike's Morning, Tyler's Job |
+  | Due dates | Mike's Morning |
+  | Detailed instructions | All journeys |
+  | Checklist items | Carlos's Job, Tyler's Job |
+  | Tech sees only their jobs | Carlos's Job, Tyler's Job |
+  | Mark in progress | (implied in workflow) |
+  | Mark complete | Carlos's Job, Tyler's Job |
+  | Log hours | Tyler's Job |
+  | Completion notes | All tech journeys |
+  | Dashboard/status view | Mike's End of Day |
+  | Filter by status/tech | Mike's End of Day |
+
+  ---
+
+
+  [UX Design Workflow Complete]
+
+  ---
+  What would you like to do next?
+
+  1. Review the complete specification
+  2. Create solution architecture
+  3. Create epics and stories
+  4. Something else?
+
+
+   Proposed Epic Structure
+
+  Based on the 33 FRs and the user journeys from the PRD (Mike's Monday Morning, Carlos's Assignment,
+  Tyler's First Solo, Mike's End of Day), here's my proposed epic structure:
+
+  ---
+  Epic 1: Project Foundation & Core Data Model
+
+  User Outcome: Development environment is ready, database schema exists, and demo data is seeded so the
+  team can begin building user-facing features.
+
+  FRs covered: FR28 (technician profiles), FR19 (status enum)
+  Additional: Architecture starter template, Prisma setup, Vitest config, seed script
+
+  Rationale: This is the necessary foundation. While it doesn't deliver end-user value directly, it
+  establishes the technician profiles and status system that all other epics depend on. Kept minimal.
+
+  ---
+  Epic 2: Role Switching & Navigation Shell
+
+  User Outcome: Users can switch between Dispatcher and Technician views, with appropriate navigation for
+   each role. The app shell is in place.
+
+  FRs covered: FR29, FR30, FR31
+  Additional: RoleContext, localStorage persistence, BottomNav, Header, RoleSwitcher components
+
+  Rationale: Before any work order features, users need to be able to assume their role. This epic
+  delivers the ability to "be" Mike (dispatcher) or Carlos/Tyler (technician).
+
+  ---
+  Epic 3: Work Order Creation & Management
+
+  User Outcome: Dispatchers can create complete work orders with all details (customer, address, job
+  type, due date, instructions, checklist items). Mike can set up the week's jobs.
+
+  FRs covered: FR1, FR2, FR3, FR4, FR5, FR6, FR10, FR11, FR12
+  Additional: WorkOrderForm, Zod validation, Server Actions, checklist editor
+
+  Rationale: This is Mike's core value - creating complete work packets. Covers the full creation flow
+  including checklists.
+
+  ---
+  Epic 4: Work Order Assignment & Technician Views
+
+  User Outcome: Dispatchers can assign work orders to technicians. Technicians see only their assigned
+  jobs with all details needed to execute work.
+
+  FRs covered: FR7, FR15, FR16, FR17, FR18
+  Additional: AssignmentPicker, WorkOrderCard, tech list view, filtered "My Jobs" view
+
+  Rationale: Completes the dispatch workflow. After this epic, Mike can assign jobs and techs can see
+  their assignments.
+
+  ---
+  Epic 5: Job Execution & Status Workflow
+
+  User Outcome: Technicians can start jobs, work through checklists, and mark jobs complete. The core "do
+   the work" experience.
+
+  FRs covered: FR13, FR14, FR19, FR20, FR21
+  Additional: ChecklistItem toggle, ChecklistProgress, status transitions, WorkOrderDetail view
+
+  Rationale: This is Carlos and Tyler's core value - executing work with confidence. Checklist progress
+  and status changes.
+
+  ---
+  Epic 6: Time Tracking & Completion
+
+  User Outcome: Technicians can log hours on hourly jobs and add completion notes. Jobs are properly
+  finished with all tracking data.
+
+  FRs covered: FR23, FR24
+  Additional: HoursLogForm, CompletionNotes, completion flow
+
+  Rationale: Completes the technician workflow for both job types (hourly vs fixed).
+
+  ---
+  Epic 7: Dispatcher Dashboard & Oversight
+
+  User Outcome: Dispatchers see status of all jobs at a glance, can filter and review completion details.
+   Mike's end-of-day view.
+
+  FRs covered: FR8, FR9, FR22, FR25, FR26, FR27, FR32, FR33
+  Additional: Dashboard, StatCard, KanbanBoard, filters, invoice-ready indicators
+
+  Rationale: Mike's oversight and end-of-day review. Sees all status, hours logged, completion notes, and
+   which jobs are ready to invoice.
+
+  ---
+  FR Coverage Map
+
+  | FR   | Epic     | Description                                             |
+  |------|----------|---------------------------------------------------------|
+  | FR1  | Epic 3   | Create work order with title, description, instructions |
+  | FR2  | Epic 3   | Specify job type (hourly/fixed)                         |
+  | FR3  | Epic 3   | Set due date                                            |
+  | FR4  | Epic 3   | Add customer name and address                           |
+  | FR5  | Epic 3   | Edit work order details                                 |
+  | FR6  | Epic 3   | Delete work order                                       |
+  | FR7  | Epic 4   | View list of all work orders                            |
+  | FR8  | Epic 7   | Filter by status                                        |
+  | FR9  | Epic 7   | Filter by technician                                    |
+  | FR10 | Epic 3   | Add checklist items                                     |
+  | FR11 | Epic 3   | Edit checklist items                                    |
+  | FR12 | Epic 3   | Remove checklist items                                  |
+  | FR13 | Epic 5   | Tech marks checklist items complete                     |
+  | FR14 | Epic 5   | Tech sees checklist progress                            |
+  | FR15 | Epic 4   | Assign to technician                                    |
+  | FR16 | Epic 4   | Reassign to different technician                        |
+  | FR17 | Epic 4   | Unassign work order                                     |
+  | FR18 | Epic 4   | Tech views only their assigned jobs                     |
+  | FR19 | Epic 1+5 | Status enum (schema in E1, workflow in E5)              |
+  | FR20 | Epic 5   | Tech marks "In Progress"                                |
+  | FR21 | Epic 5   | Tech marks "Complete"                                   |
+  | FR22 | Epic 7   | Dispatcher views all statuses                           |
+  | FR23 | Epic 6   | Log hours on hourly jobs                                |
+  | FR24 | Epic 6   | Add completion notes                                    |
+  | FR25 | Epic 7   | Dispatcher views hours logged                           |
+  | FR26 | Epic 7   | Dispatcher views completion notes                       |
+  | FR27 | Epic 7   | Identify invoice-ready jobs                             |
+  | FR28 | Epic 1   | Multiple technician profiles                            |
+  | FR29 | Epic 2   | Switch between roles                                    |
+  | FR30 | Epic 2   | Tech view shows only their jobs                         |
+  | FR31 | Epic 2   | Dispatcher view shows all                               |
+  | FR32 | Epic 7   | Summary count by status                                 |
+  | FR33 | Epic 7   | At-a-glance dashboard                                   |
+
+  ---
+  Summary
+
+  | Epic | Title                                    | FRs                                 | User Value
+                                |
+  |------|------------------------------------------|-------------------------------------|--------------
+  ------------------------------|
+  | 1    | Project Foundation & Core Data Model     | FR19, FR28                          | Dev ready,
+  schema exists, demo data seeded |
+  | 2    | Role Switching & Navigation Shell        | FR29, FR30, FR31                    | Users can
+  assume roles and navigate        |
+  | 3    | Work Order Creation & Management         | FR1-6, FR10-12                      | Mike creates
+  complete work packets         |
+  | 4    | Work Order Assignment & Technician Views | FR7, FR15-18                        | Mike assigns,
+   techs see their jobs         |
+  | 5    | Job Execution & Status Workflow          | FR13, FR14, FR19-21                 | Techs work
+  checklists, update status       |
+  | 6    | Time Tracking & Completion               | FR23, FR24                          | Techs log
+  hours, add notes                 |
+  | 7    | Dispatcher Dashboard & Oversight         | FR8, FR9, FR22, FR25-27, FR32, FR33 | Mike sees
+  everything, end-of-day review    |
+
+  ---
+  Does this epic structure align with your product vision?
+  - Are all user outcomes properly captured?
+  - Should we adjust any epic groupings?
+  - Are there natural dependencies we've missed?
+
+  Do you approve this epic structure for proceeding to story creation?
+
+> 7 epics seems like a lot.  For some reason I thought for a project this small.  And again this project
+is more for demoing a concept and a process.  I thought two epics (2 phases) would be more appropriate.
+Is that attainable or is that two fast?
+
+⏺ That's a great point, Dave. For a demo-focused MVP learning project, 7 epics is definitely overkill.
+  Let me rethink this.
+
+  Two epics is absolutely attainable. Here's how I'd restructure:
+
+  ---
+  Revised Epic Structure (2 Epics)
+
+  Epic 1: Foundation & Core Work Order System
+
+  User Outcome: The app is running, roles work, and dispatchers can create, edit, and assign complete
+  work orders. Mike can set up a day's worth of jobs and assign them to techs.
+
+  FRs covered: FR1-12, FR15-19, FR28-31 (22 FRs)
+
+  What's delivered:
+  - Project setup (Next.js, Prisma, shadcn/ui, Vitest)
+  - Database schema and seed data
+  - Role switching (Dispatcher/Technician)
+  - Work order CRUD with checklists
+  - Assignment to technicians
+  - Basic work order list views
+
+  ---
+  Epic 2: Job Execution & Dispatcher Oversight
+
+  User Outcome: Technicians can execute jobs (checklists, status changes, hours, notes) and Mike can see
+  everything at end of day. The full "Monday" demo works.
+
+  FRs covered: FR13-14, FR20-27, FR32-33 (11 FRs)
+
+  What's delivered:
+  - Checklist interaction (mark complete, progress)
+  - Status workflow (In Progress → Complete)
+  - Hours logging and completion notes
+  - Dashboard with status counts and filters
+  - Invoice-ready identification
+
+  ---
+  Summary Comparison
+
+  | Approach | Epics | Stories (est.) | Demo Value                                             |
+  |----------|-------|----------------|--------------------------------------------------------|
+  | Original | 7     | ~25-30         | Incremental                                            |
+  | Revised  | 2     | ~12-15         | Phase 1 = Setup + Dispatch, Phase 2 = Execute + Review |
+
+  ---
+  The two-epic split maps cleanly to the user journeys:
+  - Epic 1: Mike's Monday Morning (create and assign)
+  - Epic 2: Carlos/Tyler execution + Mike's End of Day review
+
+  Does this two-epic structure work for you? If so, I'll finalize the FR coverage map and we can proceed.

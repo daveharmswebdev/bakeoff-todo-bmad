@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>todo-bmad Design Directions</title>
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --secondary: #475569;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --status-unassigned: #9CA3AF;
+            --status-assigned: #F59E0B;
+            --status-progress: #3B82F6;
+            --status-complete: #22C55E;
+            --job-hourly: #3B82F6;
+            --job-fixed: #22C55E;
+            --success: #16A34A;
+            --warning: #D97706;
+            --error: #DC2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            padding: 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            background: #16162a;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2a2a4a;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav button:hover {
+            background: #3a3a5a;
+        }
+
+        .nav button.active {
+            background: var(--primary);
+        }
+
+        .directions-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .direction {
+            display: none;
+        }
+
+        .direction.active {
+            display: block;
+        }
+
+        .direction-header {
+            margin-bottom: 24px;
+        }
+
+        .direction-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .direction-header p {
+            color: #888;
+            font-size: 16px;
+        }
+
+        .mockup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(375px, 1fr));
+            gap: 24px;
+        }
+
+        .mockup-frame {
+            background: #2a2a4a;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .mockup-label {
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            border-bottom: 1px solid #3a3a5a;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 667px;
+            background: var(--background);
+            margin: 16px auto;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .desktop-frame {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            background: var(--background);
+            margin: 16px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* App Components */
+        .app-header {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .role-switch {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            background: currentColor;
+            border-radius: 4px;
+            opacity: 0.3;
+        }
+
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+
+        .content-area {
+            padding: 16px;
+            height: calc(100% - 120px);
+            overflow-y: auto;
+            background: var(--background);
+        }
+
+        /* Work Order Cards */
+        .wo-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .wo-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .wo-customer {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .wo-address {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-assigned {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-progress {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .status-complete {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .job-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .job-hourly {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .job-fixed {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .wo-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #E2E8F0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .checklist-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            width: 60px;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--status-complete);
+            border-radius: 3px;
+        }
+
+        /* Compact Card Style */
+        .wo-card-compact {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.assigned { background: var(--status-assigned); }
+        .status-dot.progress { background: var(--status-progress); }
+        .status-dot.complete { background: var(--status-complete); }
+
+        .compact-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .compact-customer {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .compact-address {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .compact-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Kanban Board */
+        .kanban-board {
+            display: flex;
+            gap: 16px;
+            height: calc(100% - 100px);
+            overflow-x: auto;
+            padding-bottom: 16px;
+        }
+
+        .kanban-column {
+            flex: 0 0 280px;
+            background: #F1F5F9;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .kanban-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .kanban-count {
+            background: #E2E8F0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .kanban-card {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .kanban-customer {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .kanban-address {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .kanban-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tech-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Action Button */
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        /* Swipe indicator */
+        .swipe-hint {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* Detail View */
+        .detail-header {
+            padding: 20px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .detail-customer {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .detail-address {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-section {
+            padding: 16px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .detail-content {
+            font-size: 15px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #D1D5DB;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox.checked {
+            background: var(--status-complete);
+            border-color: var(--status-complete);
+            color: white;
+        }
+
+        .checklist-text {
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .checklist-text.completed {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        /* Comparison Grid */
+        .comparison-section {
+            margin-top: 32px;
+            padding: 24px;
+            background: #2a2a4a;
+            border-radius: 16px;
+        }
+
+        .comparison-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .comparison-item {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .comparison-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .comparison-desc {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        /* Tab Navigation inside mockup */
+        .tab-nav {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>todo-bmad Design Directions</h1>
+        <p>Explore different visual approaches for your field service app</p>
+    </div>
+
+    <nav class="nav">
+        <button class="active" onclick="showDirection('tech-list')">Tech List View</button>
+        <button onclick="showDirection('tech-detail')">Job Detail View</button>
+        <button onclick="showDirection('dispatcher-kanban')">Dispatcher Kanban</button>
+        <button onclick="showDirection('dispatcher-list')">Dispatcher List</button>
+        <button onclick="showDirection('compact-vs-spacious')">Compact vs Spacious</button>
+        <button onclick="showDirection('summary')">Summary</button>
+    </nav>
+
+    <div class="directions-container">
+        <!-- Direction 1: Tech List View -->
+        <div id="tech-list" class="direction active">
+            <div class="direction-header">
+                <h2>Technician List View</h2>
+                <p>How Carlos and Tyler see their assigned jobs for the day</p>
+            </div>
+
+            <div class="mockup-grid">
+                <div class="mockup-frame">
+                    <div class="mockup-label">Option A: Card-Based (Recommended)</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <h1>My Jobs</h1>
+                            <span class="role-switch">Carlos</span>
+                        </div>
+                        <div class="content-area">
+                            <div class="section-title">Today - 3 Jobs</div>
+
+                            <div class="wo-card">
+                                <div class="wo-card-header">
+                                    <div>
+                                        <div class="wo-customer">Mrs. Patterson</div>
+                                        <div class="wo-address">742 Evergreen Terrace</div>
+                                    </div>
+                                    <span class="status-badge status-assigned">Assigned</span>
+                                </div>
+                                <span class="job-type-badge job-hourly">Hourly</span>
+                                <div class="wo-meta">
+                                    <div class="checklist-progress">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                                        <span>0/4</span>
+                                    </div>
+                                    <span>Due: Today</span>
+                                </div>
+                            </div>
+
+                            <div class="wo-card">
+                                <div class="wo-card-header">
+                                    <div>
+                                        <div class="wo-customer">Henderson Fence</div>
+                                        <div class="wo-address">123 Oak Street</div>
+                                    </div>
+                                    <span class="status-badge status-progress">In Progress</span>
+                                </div>
+                                <span class="job-type-badge job-fixed">Fixed Price</span>
+                                <div class="wo-meta">
+                                    <div class="checklist-progress">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 50%"></div></div>
+                                        <span>2/4</span>
+                                    </div>
+                                    <span>Due: Today</span>
+                                </div>
+                            </div>
+
+                            <div class="wo-card">
+                                <div class="wo-card-header">
+                                    <div>
+                                        <div class="wo-customer">Commercial Lawn Care</div>
+                                        <div class="wo-address">500 Business Park Dr</div>
+                                    </div>
+                                    <span class="status-badge status-complete">Complete</span>
+                                </div>
+                                <span class="job-type-badge job-hourly">Hourly - 4h</span>
+                                <div class="wo-meta">
+                                    <div class="checklist-progress">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+                                        <span>4/4</span>
+                                    </div>
+                                    <span>Done at 2:30 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon"></div>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>History</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Settings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mockup-frame">
+                    <div class="mockup-label">Option B: Compact List</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <h1>My Jobs</h1>
+                            <span class="role-switch">Tyler</span>
+                        </div>
+                        <div class="content-area">
+                            <div class="section-title">Today</div>
+
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Mrs. Patterson</div>
+                                    <div class="compact-address">742 Evergreen Terrace</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+
+                            <div class="wo-card-compact">
+                                <div class="status-dot progress"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Henderson Fence Repair</div>
+                                    <div class="compact-address">123 Oak Street</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Fixed</span>
+                            </div>
+
+                            <div class="wo-card-compact">
+                                <div class="status-dot complete"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Commercial Lawn Care</div>
+                                    <div class="compact-address">500 Business Park Dr</div>
+                                </div>
+                                <span class="compact-badge job-hourly">4h</span>
+                            </div>
+
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Johnson Irrigation</div>
+                                    <div class="compact-address">890 Maple Lane</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Fixed</span>
+                            </div>
+
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Wilson Deck Staining</div>
+                                    <div class="compact-address">456 Pine Street</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon"></div>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>History</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Settings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <div class="comparison-title">Trade-offs</div>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-label">Card-Based (Option A)</div>
+                        <div class="comparison-desc">
+                            More information visible at glance: checklist progress, due date, status. Better for Tyler who needs reassurance. Takes more vertical space - fewer jobs visible without scrolling.
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Compact List (Option B)</div>
+                        <div class="comparison-desc">
+                            More jobs visible at once. Faster scanning. Better for Carlos who just needs customer + address. Less context available without tapping into detail.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 2: Job Detail View -->
+        <div id="tech-detail" class="direction">
+            <div class="direction-header">
+                <h2>Job Detail View</h2>
+                <p>What Tyler sees when he taps into a job - complete information without calling Mike</p>
+            </div>
+
+            <div class="mockup-grid">
+                <div class="mockup-frame">
+                    <div class="mockup-label">Full Detail View</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <span style="font-size: 24px;">&#8592;</span>
+                            <h1>Job Details</h1>
+                            <span></span>
+                        </div>
+                        <div style="height: calc(100% - 56px); overflow-y: auto; background: var(--background);">
+                            <div class="detail-header">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                    <div>
+                                        <div class="detail-customer">Mrs. Patterson</div>
+                                        <div class="detail-address">
+                                            <span>742 Evergreen Terrace</span>
+                                            <span style="color: var(--primary); font-weight: 500;">Navigate</span>
+                                        </div>
+                                    </div>
+                                    <span class="status-badge status-assigned">Assigned</span>
+                                </div>
+                                <div style="display: flex; gap: 12px; margin-top: 12px;">
+                                    <span class="job-type-badge job-hourly">Hourly</span>
+                                    <span style="font-size: 13px; color: var(--text-secondary);">Due: Today</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <div class="detail-label">Instructions</div>
+                                <div class="detail-content">
+                                    She's particular about the edging. Take your time, do it right. Call me if she starts hovering.
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <div class="detail-label">Checklist (0/4)</div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Mow front and back</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Edge all beds</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Blow walkways</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Cleanup debris</span>
+                                </div>
+                            </div>
+
+                            <div style="padding: 16px;">
+                                <button class="action-btn">Start Job</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mockup-frame">
+                    <div class="mockup-label">In Progress State</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <span style="font-size: 24px;">&#8592;</span>
+                            <h1>Job Details</h1>
+                            <span></span>
+                        </div>
+                        <div style="height: calc(100% - 56px); overflow-y: auto; background: var(--background);">
+                            <div class="detail-header">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                    <div>
+                                        <div class="detail-customer">Henderson Fence</div>
+                                        <div class="detail-address">
+                                            <span>123 Oak Street</span>
+                                            <span style="color: var(--primary); font-weight: 500;">Navigate</span>
+                                        </div>
+                                    </div>
+                                    <span class="status-badge status-progress">In Progress</span>
+                                </div>
+                                <div style="display: flex; gap: 12px; margin-top: 12px;">
+                                    <span class="job-type-badge job-fixed">Fixed Price</span>
+                                    <span style="font-size: 13px; color: var(--text-secondary);">Due: Today</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <div class="detail-label">Instructions</div>
+                                <div class="detail-content">
+                                    Posts are in the truck. They want the old fence hauled away - dump run after.
+                                </div>
+                            </div>
+
+                            <div class="detail-section">
+                                <div class="detail-label">Checklist (2/4)</div>
+                                <div class="checklist-item">
+                                    <div class="checkbox checked">&#10003;</div>
+                                    <span class="checklist-text completed">Remove old fence</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox checked">&#10003;</div>
+                                    <span class="checklist-text completed">Set new posts</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Attach panels</span>
+                                </div>
+                                <div class="checklist-item">
+                                    <div class="checkbox"></div>
+                                    <span class="checklist-text">Haul away old materials</span>
+                                </div>
+                            </div>
+
+                            <div style="padding: 16px;">
+                                <button class="action-btn" style="background: var(--status-complete);">Mark Complete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 3: Dispatcher Kanban -->
+        <div id="dispatcher-kanban" class="direction">
+            <div class="direction-header">
+                <h2>Dispatcher Kanban View</h2>
+                <p>Mike's view - all jobs across all techs, Trello-style columns</p>
+            </div>
+
+            <div class="mockup-frame" style="max-width: 100%;">
+                <div class="mockup-label">Desktop Dashboard - Kanban Board</div>
+                <div class="desktop-frame">
+                    <div class="app-header">
+                        <h1>Work Orders</h1>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <span class="role-switch">Dispatcher View</span>
+                            <button style="background: white; color: var(--primary); border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px;">+ New Job</button>
+                        </div>
+                    </div>
+                    <div style="padding: 20px; height: calc(100% - 56px); background: var(--background);">
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-number" style="color: var(--status-unassigned);">1</div>
+                                <div class="stat-label">Unassigned</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" style="color: var(--status-assigned);">2</div>
+                                <div class="stat-label">Assigned</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" style="color: var(--status-progress);">2</div>
+                                <div class="stat-label">In Progress</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" style="color: var(--status-complete);">3</div>
+                                <div class="stat-label">Complete</div>
+                            </div>
+                        </div>
+                        <div class="kanban-board">
+                            <div class="kanban-column">
+                                <div class="kanban-header">
+                                    <span class="kanban-title">Unassigned</span>
+                                    <span class="kanban-count">1</span>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">New Customer Inquiry</div>
+                                    <div class="kanban-address">Pending location</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-hourly" style="font-size: 10px;">Hourly</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kanban-column">
+                                <div class="kanban-header">
+                                    <span class="kanban-title">Assigned</span>
+                                    <span class="kanban-count">2</span>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Mrs. Patterson</div>
+                                    <div class="kanban-address">742 Evergreen Terrace</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-hourly" style="font-size: 10px;">Hourly</span>
+                                        <div class="tech-avatar">TY</div>
+                                    </div>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Johnson Irrigation</div>
+                                    <div class="kanban-address">890 Maple Lane</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-fixed" style="font-size: 10px;">Fixed</span>
+                                        <div class="tech-avatar">CA</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kanban-column">
+                                <div class="kanban-header">
+                                    <span class="kanban-title">In Progress</span>
+                                    <span class="kanban-count">2</span>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Henderson Fence</div>
+                                    <div class="kanban-address">123 Oak Street</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-fixed" style="font-size: 10px;">Fixed</span>
+                                        <div class="tech-avatar">CA</div>
+                                    </div>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Wilson Deck</div>
+                                    <div class="kanban-address">456 Pine Street</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-hourly" style="font-size: 10px;">Hourly</span>
+                                        <div class="tech-avatar">TY</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kanban-column" style="background: #ECFDF5;">
+                                <div class="kanban-header">
+                                    <span class="kanban-title">Complete</span>
+                                    <span class="kanban-count" style="background: #D1FAE5; color: #065F46;">3</span>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Commercial Lawn</div>
+                                    <div class="kanban-address">500 Business Park</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-hourly" style="font-size: 10px;">4h logged</span>
+                                        <div class="tech-avatar" style="background: var(--status-complete);">CA</div>
+                                    </div>
+                                </div>
+                                <div class="kanban-card">
+                                    <div class="kanban-customer">Smith Cleanup</div>
+                                    <div class="kanban-address">789 Oak Ave</div>
+                                    <div class="kanban-footer">
+                                        <span class="job-type-badge job-fixed" style="font-size: 10px;">Invoice Ready</span>
+                                        <div class="tech-avatar" style="background: var(--status-complete);">TY</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 4: Dispatcher List -->
+        <div id="dispatcher-list" class="direction">
+            <div class="direction-header">
+                <h2>Dispatcher List View</h2>
+                <p>Alternative: Mobile-friendly list for Mike when he's dispatching from his truck</p>
+            </div>
+
+            <div class="mockup-grid">
+                <div class="mockup-frame">
+                    <div class="mockup-label">Mobile Dispatcher View</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <h1>All Jobs</h1>
+                            <span class="role-switch">Mike</span>
+                        </div>
+                        <div class="tab-nav">
+                            <div class="tab-item">All (8)</div>
+                            <div class="tab-item active">Today (5)</div>
+                            <div class="tab-item">Unassigned (1)</div>
+                        </div>
+                        <div class="content-area" style="height: calc(100% - 164px);">
+                            <div class="wo-card-compact">
+                                <div class="status-dot" style="background: var(--status-unassigned);"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">New Customer Inquiry</div>
+                                    <div class="compact-address">Needs assignment</div>
+                                </div>
+                                <span class="compact-badge" style="background: #FEE2E2; color: #991B1B;">Unassigned</span>
+                            </div>
+
+                            <div class="section-title" style="margin-top: 16px;">Carlos</div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot progress"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Henderson Fence</div>
+                                    <div class="compact-address">123 Oak Street</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Fixed</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot complete"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Commercial Lawn</div>
+                                    <div class="compact-address">500 Business Park</div>
+                                </div>
+                                <span class="compact-badge" style="background: #D1FAE5; color: #065F46;">4h</span>
+                            </div>
+
+                            <div class="section-title" style="margin-top: 16px;">Tyler</div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Mrs. Patterson</div>
+                                    <div class="compact-address">742 Evergreen Terrace</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot progress"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Wilson Deck</div>
+                                    <div class="compact-address">456 Pine Street</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+                        </div>
+                        <div style="position: absolute; bottom: 64px; left: 16px; right: 16px;">
+                            <button class="action-btn">+ New Work Order</button>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon"></div>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Team</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Settings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 5: Compact vs Spacious -->
+        <div id="compact-vs-spacious" class="direction">
+            <div class="direction-header">
+                <h2>Density Comparison</h2>
+                <p>How much information density is right for field workers?</p>
+            </div>
+
+            <div class="mockup-grid">
+                <div class="mockup-frame">
+                    <div class="mockup-label">Spacious (Recommended for field use)</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <h1>My Jobs</h1>
+                            <span class="role-switch">Tyler</span>
+                        </div>
+                        <div class="content-area">
+                            <div class="wo-card" style="padding: 20px;">
+                                <div class="wo-card-header">
+                                    <div>
+                                        <div class="wo-customer" style="font-size: 18px;">Mrs. Patterson</div>
+                                        <div class="wo-address" style="font-size: 15px; margin-top: 6px;">742 Evergreen Terrace</div>
+                                    </div>
+                                    <span class="status-badge status-assigned" style="padding: 6px 12px; font-size: 12px;">Assigned</span>
+                                </div>
+                                <span class="job-type-badge job-hourly" style="font-size: 12px; padding: 4px 10px; margin-top: 12px;">Hourly</span>
+                                <div class="wo-meta" style="margin-top: 16px; padding-top: 16px; font-size: 14px;">
+                                    <div class="checklist-progress">
+                                        <div class="progress-bar" style="width: 80px; height: 8px;"><div class="progress-fill" style="width: 0%"></div></div>
+                                        <span>0/4 tasks</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="wo-card" style="padding: 20px;">
+                                <div class="wo-card-header">
+                                    <div>
+                                        <div class="wo-customer" style="font-size: 18px;">Henderson Fence</div>
+                                        <div class="wo-address" style="font-size: 15px; margin-top: 6px;">123 Oak Street</div>
+                                    </div>
+                                    <span class="status-badge status-progress" style="padding: 6px 12px; font-size: 12px;">In Progress</span>
+                                </div>
+                                <span class="job-type-badge job-fixed" style="font-size: 12px; padding: 4px 10px; margin-top: 12px;">Fixed Price</span>
+                                <div class="wo-meta" style="margin-top: 16px; padding-top: 16px; font-size: 14px;">
+                                    <div class="checklist-progress">
+                                        <div class="progress-bar" style="width: 80px; height: 8px;"><div class="progress-fill" style="width: 50%"></div></div>
+                                        <span>2/4 tasks</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon"></div>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>History</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Settings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mockup-frame">
+                    <div class="mockup-label">Compact (More jobs visible)</div>
+                    <div class="phone-frame">
+                        <div class="app-header">
+                            <h1>My Jobs</h1>
+                            <span class="role-switch">Carlos</span>
+                        </div>
+                        <div class="content-area">
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Mrs. Patterson</div>
+                                    <div class="compact-address">742 Evergreen Terrace</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot progress"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Henderson Fence</div>
+                                    <div class="compact-address">123 Oak Street</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Fixed</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot complete"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Commercial Lawn</div>
+                                    <div class="compact-address">500 Business Park</div>
+                                </div>
+                                <span class="compact-badge" style="background: #D1FAE5; color: #065F46;">4h</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Johnson Irrigation</div>
+                                    <div class="compact-address">890 Maple Lane</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Fixed</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot assigned"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Wilson Deck Staining</div>
+                                    <div class="compact-address">456 Pine Street</div>
+                                </div>
+                                <span class="compact-badge job-hourly">Hourly</span>
+                            </div>
+                            <div class="wo-card-compact">
+                                <div class="status-dot complete"></div>
+                                <div class="compact-info">
+                                    <div class="compact-customer">Smith Cleanup</div>
+                                    <div class="compact-address">789 Oak Ave</div>
+                                </div>
+                                <span class="compact-badge job-fixed">Done</span>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon"></div>
+                                <span>Jobs</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>History</span>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon"></div>
+                                <span>Settings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <div class="comparison-title">Recommendation</div>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-label">For Technicians</div>
+                        <div class="comparison-desc">
+                            <strong>Use spacious cards</strong> - techs typically have 2-5 jobs per day. The extra information (checklist progress, clear status) reduces anxiety and prevents "did I miss something?" moments. Touch targets are larger for use with gloves or one-handed.
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">For Dispatcher</div>
+                        <div class="comparison-desc">
+                            <strong>Use compact on mobile, Kanban on desktop</strong> - Mike needs to see more jobs at once to get the full picture. Compact list grouped by tech works on mobile. Kanban columns work when he's at a desk.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div id="summary" class="direction">
+            <div class="direction-header">
+                <h2>Design Direction Summary</h2>
+                <p>Recommended approach based on our UX specification</p>
+            </div>
+
+            <div class="comparison-section" style="background: transparent; padding: 0;">
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-label">Tech List View</div>
+                        <div class="comparison-desc">
+                            <strong>Spacious card-based</strong><br><br>
+                            - Shows checklist progress, status, job type at glance<br>
+                            - Large touch targets for field use<br>
+                            - Customer name prominent<br>
+                            - Address visible without tapping
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Job Detail View</div>
+                        <div class="comparison-desc">
+                            <strong>Full information, no scroll needed</strong><br><br>
+                            - Customer + address at top with Navigate link<br>
+                            - Instructions clearly visible<br>
+                            - Checklist with tap-to-check items<br>
+                            - Single prominent action button
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Dispatcher Desktop</div>
+                        <div class="comparison-desc">
+                            <strong>Kanban board with stats</strong><br><br>
+                            - Status counts at glance<br>
+                            - Four columns: Unassigned, Assigned, In Progress, Complete<br>
+                            - Cards show customer, address, tech avatar<br>
+                            - "+ New Job" button always visible
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Dispatcher Mobile</div>
+                        <div class="comparison-desc">
+                            <strong>List view grouped by tech</strong><br><br>
+                            - Tab filters: All, Today, Unassigned<br>
+                            - Compact rows with status dots<br>
+                            - Grouped by technician<br>
+                            - Floating "+ New Work Order" button
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section" style="margin-top: 24px;">
+                <div class="comparison-title">Key Design Decisions</div>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-label">Status Visualization</div>
+                        <div class="comparison-desc">
+                            Color-coded dots + badges<br>
+                            Gray (unassigned) → Amber (assigned) → Blue (in progress) → Green (complete)
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Job Type Distinction</div>
+                        <div class="comparison-desc">
+                            Colored badges on every card<br>
+                            Blue = Hourly | Green = Fixed Price
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Navigation</div>
+                        <div class="comparison-desc">
+                            Bottom nav on mobile (thumb-friendly)<br>
+                            Header nav on desktop
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Role Switching</div>
+                        <div class="comparison-desc">
+                            Visible toggle in header<br>
+                            Shows current user/role
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDirection(id) {
+            // Hide all directions
+            document.querySelectorAll('.direction').forEach(d => d.classList.remove('active'));
+            // Show selected direction
+            document.getElementById(id).classList.add('active');
+            // Update nav buttons
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
